@@ -1,0 +1,44 @@
+environment: "production"
+debug: false
+
+database:
+  url: "postgresql://trading_user:${DB_PASSWORD}@production-db:5432/trading_db"
+  echo: false
+
+redis:
+  url: "redis://production-redis:6379"
+
+brokers:
+  alpaca:
+    api_key: "${ALPACA_API_KEY}"
+    secret_key: "${ALPACA_SECRET_KEY}"
+    base_url: "https://api.alpaca.markets"
+  binance:
+    api_key: "${BINANCE_API_KEY}"
+    secret_key: "${BINANCE_SECRET_KEY}"
+
+trading:
+  paper_trading: false
+  max_position_size: 0.05
+  max_daily_loss: 0.01
+  stop_loss_pct: 0.015
+  take_profit_pct: 0.03
+
+ai:
+  confidence_threshold: 0.8
+  models:
+    - "lstm"
+    - "transformer"
+    - "rl"
+  retraining_interval_hours: 24
+
+data:
+  update_interval_seconds: 30
+  historical_days: 730
+  symbols:
+    stocks: ["AAPL", "MSFT", "GOOGL", "TSLA", "AMZN", "META", "NFLX", "NVDA"]
+    crypto: ["BTC/USDT", "ETH/USDT", "ADA/USDT", "DOT/USDT", "SOL/USDT"]
+
+logging:
+  level: "WARNING"
+  file: "/var/log/trading_system.log"

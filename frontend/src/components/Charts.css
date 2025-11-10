@@ -1,0 +1,177 @@
+.charts-container {
+  padding: 20px;
+  background-color: #1e1e1e;
+  border-radius: 8px;
+  margin: 20px 0;
+}
+
+.chart-wrapper {
+  background-color: #2d2d2d;
+  border-radius: 6px;
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid #404040;
+}
+
+.chart-title {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #404040;
+}
+
+.chart-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.chart-controls button {
+  background-color: #3d3d3d;
+  border: 1px solid #555;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.chart-controls button:hover {
+  background-color: #4d4d4d;
+}
+
+.chart-controls button.active {
+  background-color: #1976d2;
+  border-color: #1976d2;
+}
+
+.timeframe-selector {
+  background-color: #3d3d3d;
+  border: 1px solid #555;
+  color: #ffffff;
+  padding: 8px 12px;
+  border-radius: 4px;
+  margin-left: 10px;
+}
+
+.chart-placeholder {
+  height: 400px;
+  background-color: #1a1a1a;
+  border: 1px dashed #555;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  font-size: 16px;
+}
+
+.chart-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 400px;
+  color: #888;
+}
+
+/* Lightweight Charts container */
+.tv-lightweight-charts {
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .charts-container {
+    padding: 10px;
+    margin: 10px 0;
+  }
+  
+  .chart-wrapper {
+    padding: 10px;
+  }
+  
+  .chart-controls {
+    flex-direction: column;
+  }
+  
+  .timeframe-selector {
+    margin-left: 0;
+    margin-top: 10px;
+  }
+}
+
+/* Chart grid layout */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Price change indicators */
+.price-up {
+  color: #00c853;
+}
+
+.price-down {
+  color: #ff1744;
+}
+
+/* Tooltip styles */
+.chart-tooltip {
+  background-color: rgba(42, 42, 42, 0.95);
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 8px 12px;
+  color: #ffffff;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.indicators-panel {
+  background-color: #2d2d2d;
+  border-radius: 6px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.indicators-title {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.indicators-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.indicator-item {
+  background-color: #3d3d3d;
+  padding: 8px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.indicator-label {
+  color: #aaa;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.indicator-value {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}

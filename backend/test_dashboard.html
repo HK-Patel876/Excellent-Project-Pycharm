@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Trading Dashboard</title>
+    <style>
+        body { font-family: Arial; background: #0f172a; color: white; padding: 20px; }
+        .card { background: #1e293b; padding: 20px; margin: 10px; border-radius: 10px; }
+        .positive { color: #10b981; }
+        .negative { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <h1>🤖 AI Trading Dashboard</h1>
+    <div id="status" class="card">Loading...</div>
+    <div id="positions" class="card">Loading positions...</div>
+    
+    <script>
+        async function loadData() {
+            // Load system status
+            const status = await fetch('http://localhost:8000/api/status').then(r => r.json());
+            document.getElementById('status').innerHTML = `
+                <h2>System Status: ${status.status}</h2>
+                <p>Total P&L: $${status.total_pnl}</p>
+                <p>AI Confidence: ${(status.ai_confidence * 100).toFixed(1)}%</p>
+            `;
+
+            // Load positions
+            const positions = await fetch('http://localhost:8000/api/positions').then(r => r.json());
+            document.getElementById('positions').innerHTML = `
+                <h2>Current Positions (${positions.positions.length})</h2>
+                ${positions.positions.map(p => `
+                    <div style="border-bottom: 1px solid #334155; padding: 10px 0;">
+                        <strong>${p.symbol}</strong> - ${p.quantity} shares
+                        <span class="${p.unrealized_pnl >= 0 ? 'positive' : 'negative'}">
+                            $${p.unrealized_pnl}
+                        </span>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        loadData();
+        setInterval(loadData, 5000); // Refresh every 5 seconds
+    </script>
+</body>
+</html>

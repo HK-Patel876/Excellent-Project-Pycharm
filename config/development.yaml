@@ -1,0 +1,44 @@
+environment: "development"
+debug: true
+
+database:
+  url: "postgresql://trading_user:trading_password@localhost:5432/trading_db"
+  echo: true
+
+redis:
+  url: "redis://localhost:6379"
+
+brokers:
+  alpaca:
+    api_key: "${ALPACA_API_KEY}"
+    secret_key: "${ALPACA_SECRET_KEY}"
+    base_url: "https://paper-api.alpaca.markets"
+  binance:
+    api_key: "${BINANCE_API_KEY}"
+    secret_key: "${BINANCE_SECRET_KEY}"
+
+trading:
+  paper_trading: true
+  max_position_size: 0.1
+  max_daily_loss: 0.02
+  stop_loss_pct: 0.02
+  take_profit_pct: 0.04
+
+ai:
+  confidence_threshold: 0.7
+  models:
+    - "lstm"
+    - "transformer"
+    - "rl"
+  retraining_interval_hours: 6
+
+data:
+  update_interval_seconds: 60
+  historical_days: 365
+  symbols:
+    stocks: ["AAPL", "MSFT", "GOOGL", "TSLA", "AMZN"]
+    crypto: ["BTC/USDT", "ETH/USDT", "ADA/USDT"]
+
+logging:
+  level: "INFO"
+  file: "logs/trading_system.log"

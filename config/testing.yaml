@@ -1,0 +1,43 @@
+environment: "testing"
+debug: true
+
+database:
+  url: "postgresql://trading_user:trading_password@localhost:5432/trading_test"
+  echo: true
+
+redis:
+  url: "redis://localhost:6379"
+
+brokers:
+  alpaca:
+    api_key: "test_key"
+    secret_key: "test_secret"
+    base_url: "https://paper-api.alpaca.markets"
+  binance:
+    api_key: "test_key"
+    secret_key: "test_secret"
+
+trading:
+  paper_trading: true
+  max_position_size: 0.05
+  max_daily_loss: 0.01
+  stop_loss_pct: 0.01
+  take_profit_pct: 0.02
+
+ai:
+  confidence_threshold: 0.6
+  models:
+    - "lstm"
+    - "transformer"
+  retraining_interval_hours: 1
+
+data:
+  update_interval_seconds: 10
+  historical_days: 30
+  symbols:
+    stocks: ["AAPL", "MSFT"]
+    crypto: ["BTC/USDT"]
+
+logging:
+  level: "DEBUG"
+  file: "logs/trading_test.log"
