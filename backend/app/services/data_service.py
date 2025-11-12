@@ -13,6 +13,16 @@ class DataService:
         self.data_repo = DataRepo()
         self.indicators = TechnicalIndicators()
 
+    def validate_data(self, df: pd.DataFrame) -> bool:
+        """Simple data validation used by tests.
+
+        Returns True if DataFrame has the minimal columns and length.
+        """
+        if df is None or df.empty:
+            return False
+        required = {'timestamp', 'open', 'high', 'low', 'close', 'volume'}
+        return required.issubset(set(df.columns)) and len(df) > 10
+
     async def get_historical_data(
             self,
             symbol: str,

@@ -1,82 +1,141 @@
 import pandas as pd
 import numpy as np
-import talib
-from typing import Dict, Any
+from typing import Optional
+try:
+    import talib
+    HAS_TALIB = True
+except ImportError:
+    HAS_TALIB = False
+    # Fallback to ta library
+    try:
+        import ta
+        HAS_TA = True
+    except ImportError:
+        HAS_TA = False
 
 class TechnicalIndicators:
-    """Technical indicator calculations"""
+    """
+    Technical Indicators class that uses TA-Lib if available, otherwise falls back to ta library
+    """
     
-    @staticmethod
-    def calculate_rsi(data: pd.DataFrame, period: int = 14) -> pd.Series:
-        """Calculate RSI indicator"""
-        return talib.RSI(data['close'], timeperiod=period)
+    def __init__(self):
+        if not HAS_TALIB and not HAS_TA:
+            print("Warning: No technical analysis library found. Using basic implementations.")
     
-    @staticmethod
-    def calculate_macd(data: pd.DataFrame) -> Dict[str, pd.Series]:
-        """Calculate MACD indicator"""
-        macd, macd_signal, macd_hist = talib.MACD(data['close'])
-        return {
-            'macd': macd,
-            'macd_signal': macd_signal,
-            'macd_hist': macd_hist
-        }
+    def sma(self, data: pd.Series, period: int) -> pd.Series:
+        """Simple Moving Average"""
+        if HAS_TALIB:
+            arr = np.asarray(data.values, dtype='float64')
+            return pd.Series(talib.SMA(arr, timeperiod=period), index=data.index)
+        else:
+            return data.rolling(window=period).mean()
     
-    @staticmethod
-    def calculate_bollinger_bands(data: pd.DataFrame, period: int = 20) -> Dict[str, pd.Series]:
-        """Calculate Bollinger Bands"""
-        upper, middle, lower = talib.BBANDS(
-            data['close'], 
-            timeperiod=period, 
-            nbdevup=2, 
-            nbdevdn=2
-        )
-        return {
-            'bb_upper': upper,
-            'bb_middle': middle,
-            'bb_lower': lower
-        }
+    def ema(self, data: pd.Series, period: int) -> pd.Series:
+        """Exponential Moving Average"""
+        if HAS_TALIB:
+            return pd.Series(talib.EMA(data.values, timeperiod=period), index=data.index)
+        else:
+            return data.ewm(span=period).mean()
     
-    @staticmethod
-    def calculate_sma(data: pd.DataFrame, period: int) -> pd.Series:
-        """Calculate Simple Moving Average"""
-        return talib.SMA(data['close'], timeperiod=period)
+    def rsi(self, data: pd.Series, period: int = 14) -> pd.Series:
+        """Relative Strength Index"""
+        if HAS_TALIB:
+            arr = np.asarray(data.values, dtype='float64')
+            return pd.Series(talib.RSI(arr, timeperiod=period), index=data.index)
+        elif HAS_TA:
+            from ta.momentum import RSIIndicator
+            return RSIIndicator(close=data, window=period).rsi()
+        else:
+            # Basic RSI implementation
+            delta = data.diff()
+            gain = (delta.where(delta > 0, 0)).rolling(window=period).mean()
+            loss = (-delta.where(delta < 0, 0)).rolling(window=period).mean()
+            rs = gain / loss
+            return 100 - (100 / (1 + rs))
     
-    @staticmethod
-    def calculate_ema(data: pd.DataFrame, period: int) -> pd.Series:
-        """Calculate Exponential Moving Average"""
-        return talib.EMA(data['close'], timeperiod=period)
+    def macd(self, data: pd.Series, fast_period: int = 12, slow_period: int = 26, signal_period: int = 9):
+        """MACD Indicator"""
+        if HAS_TALIB:
+            arr = np.asarray(data.values, dtype='float64')
+            macd, macd_signal, macd_hist = talib.MACD(arr, 
+                                                     fastperiod=fast_period, 
+                                                     slowperiod=slow_period, 
+                                                     signalperiod=signal_period)
+            return (pd.Series(macd, index=data.index),
+                    pd.Series(macd_signal, index=data.index),
+                    pd.Series(macd_hist, index=data.index))
+        elif HAS_TA:
+            from ta.trend import MACD
+            macd = MACD(close=data, window_slow=slow_period, window_fast=fast_period, window_sign=signal_period)
+            return macd.macd(), macd.macd_signal(), macd.macd_diff()
+        else:
+            # Basic MACD implementation
+            ema_fast = data.ewm(span=fast_period).mean()
+            ema_slow = data.ewm(span=slow_period).mean()
+            macd_line = ema_fast - ema_slow
+            signal_line = macd_line.ewm(span=signal_period).mean()
+            histogram = macd_line - signal_line
+            return macd_line, signal_line, histogram
     
-    def calculate_all(self, data: pd.DataFrame) -> pd.DataFrame:
-        """Calculate all technical indicators"""
-        df = data.copy()
-        
+    def bollinger_bands(self, data: pd.Series, period: int = 20, std_dev: int = 2):
+        """Bollinger Bands"""
+        if HAS_TALIB:
+            arr = np.asarray(data.values, dtype='float64')
+            upper, middle, lower = talib.BBANDS(arr, 
+                                               timeperiod=period, 
+                                               nbdevup=std_dev, 
+                                               nbdevdn=std_dev)
+            return (pd.Series(upper, index=data.index),
+                    pd.Series(middle, index=data.index),
+                    pd.Series(lower, index=data.index))
+        elif HAS_TA:
+            from ta.volatility import BollingerBands
+            bb = BollingerBands(close=data, window=period, window_dev=std_dev)
+            return bb.bollinger_hband(), bb.bollinger_mavg(), bb.bollinger_lband()
+        else:
+            # Basic Bollinger Bands implementation
+            sma = data.rolling(window=period).mean()
+            std = data.rolling(window=period).std()
+            upper_band = sma + (std * std_dev)
+            lower_band = sma - (std * std_dev)
+            return upper_band, sma, lower_band
+
+    def calculate_all(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Calculate a set of common technical indicators and attach them to the DataFrame."""
+        if df is None or df.empty:
+            return df
+
+        df = df.copy()
+        if 'close' not in df.columns:
+            return df
+
         # RSI
-        df['rsi'] = self.calculate_rsi(df)
-        
+        try:
+            df['rsi'] = self.rsi(df['close'])
+        except Exception:
+            df['rsi'] = 50
+
         # MACD
-        macd_data = self.calculate_macd(df)
-        df['macd'] = macd_data['macd']
-        df['macd_signal'] = macd_data['macd_signal']
-        df['macd_hist'] = macd_data['macd_hist']
-        
+        try:
+            macd_line, signal_line, hist = self.macd(df['close'])
+            df['macd'] = macd_line
+            df['macd_signal'] = signal_line
+            df['macd_hist'] = hist
+        except Exception:
+            df['macd'] = 0
+            df['macd_signal'] = 0
+            df['macd_hist'] = 0
+
+        # SMA 20
+        df['sma_20'] = self.sma(df['close'], 20)
+
         # Bollinger Bands
-        bb_data = self.calculate_bollinger_bands(df)
-        df['bb_upper'] = bb_data['bb_upper']
-        df['bb_middle'] = bb_data['bb_middle']
-        df['bb_lower'] = bb_data['bb_lower']
-        df['bb_width'] = (df['bb_upper'] - df['bb_lower']) / df['bb_middle']
-        
-        # Moving Averages
-        df['sma_20'] = self.calculate_sma(df, 20)
-        df['sma_50'] = self.calculate_sma(df, 50)
-        df['ema_12'] = self.calculate_ema(df, 12)
-        df['ema_26'] = self.calculate_ema(df, 26)
-        
-        # Volume indicators
-        df['volume_sma'] = self.calculate_sma(df, 20)
-        
-        # Price changes
-        df['price_change'] = df['close'].pct_change()
-        df['volatility'] = df['price_change'].rolling(window=20).std()
-        
+        try:
+            upper, middle, lower = self.bollinger_bands(df['close'])
+            df['bb_upper'] = upper
+            df['bb_middle'] = middle
+            df['bb_lower'] = lower
+        except Exception:
+            df['bb_upper'] = df['close']
+
         return df

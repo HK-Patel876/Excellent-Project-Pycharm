@@ -1,13 +1,26 @@
+"""Reinforcement learning agent with guarded TensorFlow dependency."""
 import numpy as np
 import pandas as pd
-import tensorflow as tf
-from tensorflow.keras.models import Sequential, load_model
-from tensorflow.keras.layers import Dense, LSTM, Dropout
-from tensorflow.keras.optimizers import Adam
 from collections import deque
 import random
 from typing import Dict, List, Tuple
 import json
+import os
+
+try:
+    import tensorflow as tf
+    from tensorflow.keras.models import Sequential, load_model
+    from tensorflow.keras.layers import Dense, LSTM, Dropout
+    from tensorflow.keras.optimizers import Adam
+    HAS_TF = True
+except Exception:
+    tf = None
+    Sequential = None
+    load_model = None
+    Dense = LSTM = Dropout = None
+    Adam = None
+    HAS_TF = False
+
 
 class RLAgent:
     def __init__(self, state_size: int = 10, action_size: int = 3, 
@@ -23,15 +36,18 @@ class RLAgent:
         self.epsilon_min = epsilon_min
         self.epsilon_decay = epsilon_decay
         self.learning_rate = learning_rate
-        self.model = self._build_model()
-        self.target_model = self._build_model()
+        self.model = None
+        self.target_model = None
+        if HAS_TF:
+            self.model = self._build_model()
+            self.target_model = self._build_model()
         self.update_target_frequency = 100
         self.step_count = 0
         
         # Action mapping
         self.actions = {0: 'HOLD', 1: 'BUY', 2: 'SELL'}
     
-    def _build_model(self) -> Sequential:
+    def _build_model(self):
         """Build DQN model"""
         model = Sequential([
             Dense(64, input_dim=self.state_size, activation='relu'),

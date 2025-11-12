@@ -11,6 +11,7 @@ from app.services.data_service import DataService
 from app.db.database import get_db
 from app.db.repos.data_repo import DataRepo
 from app.utils.logging import ai_logger
+from typing import Dict
 
 class AIEngine:
     def __init__(self):

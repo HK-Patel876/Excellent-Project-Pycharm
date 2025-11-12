@@ -1,4 +1,9 @@
-import asyncpg
+try:
+    import asyncpg
+    HAS_ASYNCPG = True
+except Exception:
+    asyncpg = None
+    HAS_ASYNCPG = False
 import pandas as pd
 from datetime import datetime, timedelta
 from typing import List, Dict, Optional, Tuple
@@ -550,3 +555,66 @@ class TimescaleDB:
     
     async def __aexit__(self, exc_type, exc_val, exc_tb):
         await self.close()
+
+
+if not HAS_ASYNCPG:
+    # If asyncpg is not installed we override TimescaleDB with a noop fallback
+    class TimescaleDB:
+        def __init__(self):
+            import logging
+            self.connection = None
+            self.logger = logging.getLogger(__name__)
+
+        async def connect(self, connection_string: str = None):
+            self.logger.warning("asyncpg not installed; TimescaleDB is a no-op fallback")
+
+        async def _create_tables(self):
+            return
+
+        async def store_historical_data(self, data: pd.DataFrame):
+            return
+
+        async def store_real_time_data(self, data: Dict):
+            return
+
+        async def get_historical_data(self, symbol: str, start_time: datetime, end_time: datetime, timeframe: str = None, limit: int = 1000) -> pd.DataFrame:
+            return pd.DataFrame()
+
+        async def get_latest_data(self, symbol: str, timeframe: str = None) -> Optional[Dict]:
+            return None
+
+        async def get_multiple_symbols_data(self, symbols: List[str], start_time: datetime, end_time: datetime, timeframe: str = None) -> Dict[str, pd.DataFrame]:
+            return {}
+
+        async def store_ai_prediction(self, prediction_data: Dict):
+            return
+
+        async def store_trading_signal(self, signal_data: Dict):
+            return
+
+        async def get_ai_predictions(self, symbol: str, start_time: datetime, end_time: datetime, model_type: str = None) -> pd.DataFrame:
+            return pd.DataFrame()
+
+        async def get_trading_signals(self, symbol: str = None, start_time: datetime = None, end_time: datetime = None, signal_type: str = None) -> pd.DataFrame:
+            return pd.DataFrame()
+
+        async def calculate_technical_metrics(self, symbol: str, period: int = 30) -> Dict:
+            return {}
+
+        async def get_data_summary(self, symbol: str) -> Dict:
+            return {}
+
+        async def cleanup_old_data(self, older_than_days: int = 365):
+            return {}
+
+        async def get_database_stats(self) -> Dict:
+            return {}
+
+        async def close(self):
+            return
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc_val, exc_tb):
+            return

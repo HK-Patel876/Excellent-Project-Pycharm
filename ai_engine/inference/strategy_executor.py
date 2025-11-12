@@ -1,4 +1,5 @@
 import asyncio
+import pandas as pd
 from typing import Dict, List
 from datetime import datetime
 from app.services.trading_service import TradingService

@@ -1,18 +1,42 @@
-import ccxt
 import pandas as pd
 from typing import Dict, List, Optional
 from datetime import datetime
 
+try:
+    import ccxt  # type: ignore
+    HAS_CCXT = True
+except Exception:
+    ccxt = None
+    HAS_CCXT = False
+
+
+class _DummyExchange:
+    def __init__(self, config=None):
+        self.config = config or {}
+
+    def fetch_ohlcv(self, symbol, timeframe, since=None, limit=1000):
+        return []
+
+    def fetch_ticker(self, symbol):
+        return {'last': 0.0, 'bid': 0.0, 'ask': 0.0, 'baseVolume': 0}
+
+    def create_order(self, symbol, type, side, amount, price=None):
+        return {'id': None, 'symbol': symbol, 'status': 'rejected', 'filled': 0, 'remaining': amount}
+
+
 class BinanceConnector:
-    def __init__(self, api_key: str, secret_key: str):
-        self.exchange = ccxt.binance({
-            'apiKey': api_key,
-            'secret': secret_key,
-            'enableRateLimit': True,
-            'options': {
-                'defaultType': 'future',  # or 'spot'
-            }
-        })
+    def __init__(self, api_key: str = None, secret_key: str = None):
+        if HAS_CCXT:
+            self.exchange = ccxt.binance({
+                'apiKey': api_key,
+                'secret': secret_key,
+                'enableRateLimit': True,
+                'options': {
+                    'defaultType': 'future',
+                }
+            })
+        else:
+            self.exchange = _DummyExchange()
     
     async def get_historical_data(
         self, 
